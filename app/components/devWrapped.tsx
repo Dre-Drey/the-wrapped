@@ -79,6 +79,9 @@ export default function DevWrapped() {
   });
 
   const handleGenerateImages = async (values: dataForm) => {
+    const validation = form.validate();
+    if (validation.hasErrors) return;
+
     setIsGenerating(true);
 
     try {
@@ -121,29 +124,19 @@ export default function DevWrapped() {
         objectives2026: objectives,
       };
 
-      // Simuler l'appel API (à remplacer par le vrai appel)
       console.log("Payload envoyé:", payload);
 
-      // Simulation - Dans ton vrai code, ce sera:
-      // const response = await fetch('/api/generate-images', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify(payload),
-      // });
-      // const data = await response.json();
+      const response = await fetch("/api/generate-images", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      // Simuler les URLs des images générées
-      const mockImages = [
-        { id: 1, name: "cover.png", url: "#" },
-        { id: 3, name: "achievements.png", url: "#" },
-        { id: 4, name: "fun-stats.png", url: "#" },
-        { id: 6, name: "milestones.png", url: "#" },
-        { id: 7, name: "bingo-2026.png", url: "#" },
-      ];
-
-      setGeneratedImages(mockImages);
+      if (!response.ok) {
+        throw new Error("Error generating images");
+      }
+      const data = await response.json();
+      setGeneratedImages(data.images);
     } catch (error) {
       console.error("Erreur lors de la génération:", error);
       alert("Une erreur est survenue lors de la génération des images");
@@ -151,7 +144,7 @@ export default function DevWrapped() {
       setIsGenerating(false);
     }
   };
-
+  console.log("image", generatedImages);
   return (
     <div
       style={{
@@ -168,7 +161,7 @@ export default function DevWrapped() {
             order={1}
             style={{ color: "white", fontSize: "3rem", fontWeight: 800 }}
           >
-            Dev Wrapped 2025
+            Wrapped of the year
           </Title>
           <Text
             size="xl"
@@ -442,7 +435,7 @@ export default function DevWrapped() {
                 }}
               >
                 {isGenerating
-                  ? "GGeneration in progress..."
+                  ? "Generation in progress..."
                   : "Create my Wrapped 2025"}
               </Button>
             </Stack>
@@ -458,23 +451,103 @@ export default function DevWrapped() {
               }}
             >
               <Title order={3} mb="md">
-                ✨ Tes images sont prêtes !
+                Tes images sont prêtes !
               </Title>
               <Text mb="md">Clique sur chaque image pour la télécharger</Text>
-              <Stack gap="sm">
+              <Grid gutter="lg">
                 {generatedImages.map((img) => (
-                  <Button
-                    key={img.id}
-                    variant="light"
-                    leftSection={<Download size={16} />}
-                    component="a"
-                    href={img.url}
-                    download={img.name}
-                  >
-                    Télécharger {img.name}
-                  </Button>
+                  <Grid.Col key={img.id} span={{ base: 12, sm: 6, md: 4 }}>
+                    <Paper
+                      p="md"
+                      radius="md"
+                      shadow="sm"
+                      style={{
+                        cursor: "pointer",
+                        transition: "transform 0.2s, box-shadow 0.2s",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.transform = "translateY(-4px)";
+                        e.currentTarget.style.boxShadow =
+                          "0 8px 16px rgba(0,0,0,0.1)";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.transform = "translateY(0)";
+                        e.currentTarget.style.boxShadow =
+                          "0 1px 3px rgba(0,0,0,0.1)";
+                      }}
+                      onClick={() => {
+                        // Télécharger l'image
+                        const link = document.createElement("a");
+                        link.href = img.url;
+                        link.download = img.name;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                      }}
+                    >
+                      {/* Preview de l'image */}
+                      <div
+                        style={{
+                          position: "relative",
+                          width: "100%",
+                          paddingBottom: "100%", // Ratio 1:1
+                          background: "#f8f9fa",
+                          borderRadius: 8,
+                          overflow: "hidden",
+                          marginBottom: 12,
+                        }}
+                      >
+                        <img
+                          src={img.url}
+                          alt={img.name}
+                          style={{
+                            position: "absolute",
+                            top: 0,
+                            left: 0,
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          }}
+                        />
+                      </div>
+
+                      {/* Nom et bouton */}
+                      <Group justify="space-between" align="center">
+                        <Text size="sm" fw={500} style={{ flex: 1 }}>
+                          {img.name}
+                        </Text>
+                        <Download
+                          size={18}
+                          style={{ color: "#667eea", flexShrink: 0 }}
+                        />
+                      </Group>
+                    </Paper>
+                  </Grid.Col>
                 ))}
-              </Stack>
+              </Grid>
+
+              {/* Bouton pour tout télécharger */}
+              <Group justify="center" mt="xl">
+                <Button
+                  size="md"
+                  variant="outline"
+                  leftSection={<Download size={20} />}
+                  onClick={() => {
+                    generatedImages.forEach((img, index) => {
+                      setTimeout(() => {
+                        const link = document.createElement("a");
+                        link.href = img.url;
+                        link.download = img.name;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                      }, index * 300); // Délai entre chaque téléchargement
+                    });
+                  }}
+                >
+                  Tout télécharger ({generatedImages.length} images)
+                </Button>
+              </Group>
             </div>
           )}
         </Paper>
