@@ -1,5 +1,6 @@
 "use client";
 
+import { signIn, signOut, useSession } from "next-auth/react";
 import { useState } from "react";
 import {
   Container,
@@ -20,10 +21,33 @@ import { Download, Sparkles, Code, DollarSign } from "lucide-react";
 import { dataForm } from "../types";
 
 export default function DevWrapped() {
+  const { data: session } = useSession();
+  const [githubStats, setGithubStats] = useState(null);
+  const [loading, setLoading] = useState(false);
+
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<
     Array<{ id: number; name: string; url: string }>
   >([]);
+
+  const handleGitHubConnect = async () => {
+    if (!session) {
+      // Déclencher OAuth
+      await signIn("github", { callbackUrl: window.location.href });
+    } else {
+      // Récupérer les stats
+      setLoading(true);
+      try {
+        const res = await fetch("/api/github/stats");
+        const data = await res.json();
+        setGithubStats(data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
 
   const form = useForm<dataForm>({
     initialValues: {
@@ -225,7 +249,9 @@ export default function DevWrapped() {
             </Paper>
           </Grid.Col>
         </Grid>
-
+        <Button onClick={handleGitHubConnect}>
+          {session ? "Récupérer mes stats" : "Connexion GitHub"}
+        </Button>
         {/* Form */}
         <Paper p="xl" radius="lg" shadow="xl">
           <form onSubmit={form.onSubmit(handleGenerateImages)}>

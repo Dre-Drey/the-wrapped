@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SessionProvider } from "next-auth/react";
+
 import "@mantine/core/styles.css";
 
 import {
@@ -71,7 +73,9 @@ export default function RootLayout({
         <ColorSchemeScript />
       </head>
       <body>
-        <MantineProvider theme={theme}>{children}</MantineProvider>
+        <MantineProvider theme={theme}>
+          <SessionProvider>{children}</SessionProvider>
+        </MantineProvider>
       </body>
     </html>
   );
