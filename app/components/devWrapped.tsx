@@ -1,7 +1,8 @@
 "use client";
 
-import { signIn, signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useState } from "react";
+import { GitHubStatsButton } from "./GithubStatsButton";
 import {
   Container,
   Title,
@@ -19,35 +20,18 @@ import {
 import { useForm } from "@mantine/form";
 import { Download, Sparkles, Code, DollarSign } from "lucide-react";
 import { dataForm } from "../types";
+import type { GitHubStats } from "@/types/github";
 
 export default function DevWrapped() {
   const { data: session } = useSession();
-  const [githubStats, setGithubStats] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [githubStats, setGithubStats] = useState<GitHubStats | null>(null);
+
+  console.log("session", session);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<
     Array<{ id: number; name: string; url: string }>
   >([]);
-
-  const handleGitHubConnect = async () => {
-    if (!session) {
-      // Déclencher OAuth
-      await signIn("github", { callbackUrl: window.location.href });
-    } else {
-      // Récupérer les stats
-      setLoading(true);
-      try {
-        const res = await fetch("/api/github/stats");
-        const data = await res.json();
-        setGithubStats(data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    }
-  };
 
   const form = useForm<dataForm>({
     initialValues: {
@@ -148,12 +132,18 @@ export default function DevWrapped() {
         objectives2026: objectives,
       };
 
-      console.log("Payload envoyé:", payload);
+      console.log("Payload envoyé:", {
+        ...payload,
+        githubStats,
+      });
 
       const response = await fetch("/api/generate-images", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          githubStats,
+        }),
       });
 
       if (!response.ok) {
@@ -249,11 +239,13 @@ export default function DevWrapped() {
             </Paper>
           </Grid.Col>
         </Grid>
-        <Button onClick={handleGitHubConnect}>
-          {session ? "Récupérer mes stats" : "Connexion GitHub"}
-        </Button>
+
         {/* Form */}
         <Paper p="xl" radius="lg" shadow="xl">
+          <GitHubStatsButton
+            onStatsRetrieved={setGithubStats}
+            githubStats={githubStats}
+          />
           <form onSubmit={form.onSubmit(handleGenerateImages)}>
             <Stack gap="xl">
               <div>

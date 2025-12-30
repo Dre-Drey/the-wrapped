@@ -1,32 +1,38 @@
-import NextAuth from "next-auth"
-import GitHubProvider from "next-auth/providers/github"
+import NextAuth, { NextAuthOptions } from "next-auth";
+import GitHubProvider from "next-auth/providers/github";
 
-const handler = NextAuth({
+export const authOptions: NextAuthOptions = {
   providers: [
     GitHubProvider({
       clientId: process.env.GITHUB_CLIENT_ID!,
       clientSecret: process.env.GITHUB_CLIENT_SECRET!,
       authorization: {
         params: {
-          scope: 'repo read:user',
+          scope: "repo read:user",
         },
       },
     }),
   ],
   callbacks: {
     async jwt({ token, account }) {
-      // Sauvegarder le token GitHub dans le JWT
-      if (account) {
-        token.accessToken = account.access_token
+      // Save the access token from the provider to the token object at first login
+      if (account?.access_token) {
+        token.accessToken = account.access_token;
+        token.provider = account.provider;
       }
-      return token
+      return token;
     },
     async session({ session, token }) {
-      // Rendre le token accessible dans la session
-      session.accessToken = token.accessToken as string
-      return session
+      // Make the token accessible in the client-side session
+      session.accessToken = token.accessToken as string;
+      return session;
     },
   },
-})
+  pages: {
+    signIn: "/", // Redirect to your landing page after login
+  },
+};
 
-export { handler as GET, handler as POST }
+const handler = NextAuth(authOptions);
+
+export { handler as GET, handler as POST };
