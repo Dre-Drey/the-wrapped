@@ -1,8 +1,26 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
+async function loadGoogleFont(font: string, text: string) {
+  const url = `https://fonts.googleapis.com/css2?family=${font}&text=${encodeURIComponent(
+    text
+  )}`;
+  const css = await (await fetch(url)).text();
+  const resource = css.match(
+    /src: url\((.+)\) format\('(opentype|truetype)'\)/
+  );
+
+  if (resource) {
+    const response = await fetch(resource[1]);
+    if (response.status == 200) {
+      return await response.arrayBuffer();
+    }
+  }
+
+  throw new Error("failed to load font data");
+}
 
 export async function GET() {
+  const text = "2025";
   return new ImageResponse(
     (
       <div
@@ -23,12 +41,12 @@ export async function GET() {
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: "40px",
+            gap: "20px",
           }}
         >
           <h1
             style={{
-              fontSize: "80px",
+              fontSize: "60px",
               fontWeight: 900,
               color: "white",
               margin: 0,
@@ -38,21 +56,19 @@ export async function GET() {
           >
             My
           </h1>
-          <div
+          <p
             style={{
-              fontSize: "120px",
+              fontSize: "160px",
               fontWeight: 900,
               color: "white",
               margin: 0,
-              padding: "20px 80px",
-              borderRadius: "30px",
             }}
           >
-            2025
-          </div>
+            {text}
+          </p>
           <h1
             style={{
-              fontSize: "80px",
+              fontSize: "60px",
               fontWeight: 900,
               color: "white",
               margin: 0,
@@ -68,6 +84,13 @@ export async function GET() {
     {
       width: 1080,
       height: 1080,
+      fonts: [
+        {
+          name: "Kavoon",
+          data: await loadGoogleFont("Kavoon", text),
+          style: "normal",
+        },
+      ],
     }
   );
 }

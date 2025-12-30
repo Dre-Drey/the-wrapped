@@ -235,7 +235,7 @@ export default function DevWrapped() {
                   1. My 3 greatest achievements of the year
                 </Title>
                 <Text size="sm" c="dimmed" mb="md">
-                  Yes, you can find 3 !
+                  It's not required to have 3, but I'm sure you have 3 !
                 </Text>
                 <Stack gap="md">
                   <TextInput
