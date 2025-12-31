@@ -116,15 +116,18 @@ export async function GET(request: NextRequest) {
               >
                 <p
                   style={{
+                    fontSize: "32px",
+                    fontWeight: "bold",
                     textAlign: "left",
                     fontFamily: "Lato, sans-serif",
                     margin: 0,
                   }}
                 >
-                  {milestone.date} :
+                  {milestone.date} 2025 :
                 </p>
                 <p
                   style={{
+                    fontSize: "24px",
                     textAlign: "left",
                     fontFamily: "Lato, sans-serif",
                     margin: 0,

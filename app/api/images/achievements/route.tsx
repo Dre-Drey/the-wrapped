@@ -106,7 +106,7 @@ export async function GET(request: NextRequest) {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: "30px",
+                  gap: "25px",
                   background: "black",
                   padding: "35px",
                   borderRadius: "20px",
@@ -117,14 +117,17 @@ export async function GET(request: NextRequest) {
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
+                    width: "60px",
+                    height: "60px",
+                    flexShrink: 0,
                   }}
                 >
                   {index === 0 && (
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      width="30"
-                      height="30"
-                      viewBox="0 0 30 30"
+                      width="55"
+                      height="55"
+                      viewBox="0 0 40 40"
                       fill="none"
                       stroke="white"
                       stroke-width="2"
@@ -142,9 +145,9 @@ export async function GET(request: NextRequest) {
                   {index === 1 && (
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      width="30"
-                      height="30"
-                      viewBox="0 0 30 30"
+                      width="55"
+                      height="55"
+                      viewBox="0 0 40 40"
                       fill="none"
                       stroke="white"
                       stroke-width="2"
@@ -158,9 +161,9 @@ export async function GET(request: NextRequest) {
                   {index === 2 && (
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
-                      width="30"
-                      height="30"
-                      viewBox="0 0 30 30"
+                      width="55"
+                      height="55"
+                      viewBox="0 0 40 40"
                       fill="none"
                       stroke="white"
                       stroke-width="2"
@@ -178,7 +181,9 @@ export async function GET(request: NextRequest) {
                     fontFamily: "Lato, sans-serif",
                     color: "white",
                     margin: 0,
-                    lineHeight: 1.4,
+                    lineHeight: 1,
+                    display: "flex",
+                    alignItems: "center",
                   }}
                 >
                   {achievement}

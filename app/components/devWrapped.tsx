@@ -15,11 +15,14 @@ import {
   NumberInput,
   Grid,
   Select,
+  Modal,
+  ActionIcon,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { Download, Sparkles, Code, DollarSign } from "lucide-react";
+import { Sparkles, Code, DollarSign } from "lucide-react";
 import { dataForm } from "../types";
 import type { GitHubStats } from "@/types/github";
+import { ImagesModal } from "./ImagesModal";
 
 export default function DevWrapped() {
   const [githubStats, setGithubStats] = useState<GitHubStats | null>(null);
@@ -28,6 +31,8 @@ export default function DevWrapped() {
   const [generatedImages, setGeneratedImages] = useState<
     Array<{ id: number; name: string; url: string }>
   >([]);
+  const [modalOpened, setModalOpened] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const form = useForm<dataForm>({
     initialValues: {
@@ -142,6 +147,8 @@ export default function DevWrapped() {
       }
       const data = await response.json();
       setGeneratedImages(data.images);
+      setModalOpened(true);
+      setCurrentImageIndex(0);
     } catch (error) {
       console.error("Error generating images:", error);
       alert("An error occurred while generating images");
@@ -433,131 +440,29 @@ export default function DevWrapped() {
                 onStatsRetrieved={setGithubStats}
                 githubStats={githubStats}
               />
+
               <Button
                 type="submit"
                 size="lg"
                 loading={isGenerating}
-                leftSection={<Download size={20} />}
+                leftSection={<Sparkles size={20} />}
                 style={{
                   background: "#089073",
                 }}
               >
-                {isGenerating
-                  ? "Generation in progress..."
-                  : "Create my Wrapped 2025"}
+                {isGenerating ? "Generating your wrap..." : "Generate my wrap"}
               </Button>
             </Stack>
           </form>
 
-          {generatedImages.length > 0 && (
-            <div
-              style={{
-                marginTop: 40,
-                padding: 20,
-                background: "#f8f9fa",
-                borderRadius: 8,
-              }}
-            >
-              <Title order={3} mb="md">
-                Tes images sont prêtes !
-              </Title>
-              <Text mb="md">Clique sur chaque image pour la télécharger</Text>
-              <Grid gutter="lg">
-                {generatedImages.map((img) => (
-                  <Grid.Col key={img.id} span={{ base: 12, sm: 6, md: 4 }}>
-                    <Paper
-                      p="md"
-                      radius="md"
-                      shadow="sm"
-                      style={{
-                        cursor: "pointer",
-                        transition: "transform 0.2s, box-shadow 0.2s",
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.transform = "translateY(-4px)";
-                        e.currentTarget.style.boxShadow =
-                          "0 8px 16px rgba(0,0,0,0.1)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.transform = "translateY(0)";
-                        e.currentTarget.style.boxShadow =
-                          "0 1px 3px rgba(0,0,0,0.1)";
-                      }}
-                      onClick={() => {
-                        // Télécharger l'image
-                        const link = document.createElement("a");
-                        link.href = img.url;
-                        link.download = img.name;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                      }}
-                    >
-                      {/* Preview de l'image */}
-                      <div
-                        style={{
-                          position: "relative",
-                          width: "100%",
-                          paddingBottom: "100%", // Ratio 1:1
-                          background: "#f8f9fa",
-                          borderRadius: 8,
-                          overflow: "hidden",
-                          marginBottom: 12,
-                        }}
-                      >
-                        <img
-                          src={img.url}
-                          alt={img.name}
-                          style={{
-                            position: "absolute",
-                            top: 0,
-                            left: 0,
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                          }}
-                        />
-                      </div>
-
-                      {/* Nom et bouton */}
-                      <Group justify="space-between" align="center">
-                        <Text size="sm" fw={500} style={{ flex: 1 }}>
-                          {img.name}
-                        </Text>
-                        <Download
-                          size={18}
-                          style={{ color: "#667eea", flexShrink: 0 }}
-                        />
-                      </Group>
-                    </Paper>
-                  </Grid.Col>
-                ))}
-              </Grid>
-
-              {/* Bouton pour tout télécharger */}
-              <Group justify="center" mt="xl">
-                <Button
-                  size="md"
-                  variant="outline"
-                  leftSection={<Download size={20} />}
-                  onClick={() => {
-                    generatedImages.forEach((img, index) => {
-                      setTimeout(() => {
-                        const link = document.createElement("a");
-                        link.href = img.url;
-                        link.download = img.name;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                      }, index * 300); // Délai entre chaque téléchargement
-                    });
-                  }}
-                >
-                  Tout télécharger ({generatedImages.length} images)
-                </Button>
-              </Group>
-            </div>
-          )}
+          {/* Modal for Generated Images */}
+          <ImagesModal
+            modalOpened={modalOpened}
+            setModalOpened={setModalOpened}
+            currentImageIndex={currentImageIndex}
+            generatedImages={generatedImages}
+            setCurrentImageIndex={setCurrentImageIndex}
+          />
         </Paper>
 
         {/* Footer */}

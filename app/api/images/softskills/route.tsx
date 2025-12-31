@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
         template: (count: number) => ({
           before: "I completed",
           highlight: count.toString(),
-          after: "course or tutorial.",
+          after: "course(s) or tutorial(s).",
         }),
       },
       {
@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
         template: (count: number) => ({
           before: "I gave",
           highlight: count.toString(),
-          after: "talk or presentation.",
+          after: "talk(s) or presentation(s).",
         }),
       },
       {
@@ -124,7 +124,8 @@ export async function GET(request: NextRequest) {
               fontSize: "50px",
               fontWeight: 900,
               color: "black",
-              marginTop: "100px",
+              marginTop: "120px",
+              marginBottom: 0,
               width: "500px",
               textAlign: "center",
             }}
