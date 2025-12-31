@@ -1,6 +1,5 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { GitHubStatsButton } from "./GithubStatsButton";
 import {
@@ -23,10 +22,7 @@ import { dataForm } from "../types";
 import type { GitHubStats } from "@/types/github";
 
 export default function DevWrapped() {
-  const { data: session } = useSession();
   const [githubStats, setGithubStats] = useState<GitHubStats | null>(null);
-
-  console.log("session", session);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<
@@ -93,7 +89,7 @@ export default function DevWrapped() {
     setIsGenerating(true);
 
     try {
-      // Préparer les données pour l'API
+      // Prepare data for the API
       const objectives = values.bingoSlide.objectives
         .split(",")
         .map((obj) => obj.trim())
@@ -132,11 +128,6 @@ export default function DevWrapped() {
         objectives2026: objectives,
       };
 
-      console.log("Payload envoyé:", {
-        ...payload,
-        githubStats,
-      });
-
       const response = await fetch("/api/generate-images", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -152,13 +143,13 @@ export default function DevWrapped() {
       const data = await response.json();
       setGeneratedImages(data.images);
     } catch (error) {
-      console.error("Erreur lors de la génération:", error);
-      alert("Une erreur est survenue lors de la génération des images");
+      console.error("Error generating images:", error);
+      alert("An error occurred while generating images");
     } finally {
       setIsGenerating(false);
     }
   };
-  console.log("image", generatedImages);
+
   return (
     <div
       style={{
@@ -242,10 +233,6 @@ export default function DevWrapped() {
 
         {/* Form */}
         <Paper p="xl" radius="lg" shadow="xl">
-          <GitHubStatsButton
-            onStatsRetrieved={setGithubStats}
-            githubStats={githubStats}
-          />
           <form onSubmit={form.onSubmit(handleGenerateImages)}>
             <Stack gap="xl">
               <div>
@@ -442,7 +429,10 @@ export default function DevWrapped() {
                   required
                 />
               </div>
-
+              <GitHubStatsButton
+                onStatsRetrieved={setGithubStats}
+                githubStats={githubStats}
+              />
               <Button
                 type="submit"
                 size="lg"

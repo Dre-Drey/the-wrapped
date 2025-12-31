@@ -50,15 +50,9 @@ const theme = createTheme({
   },
 });
 
-export function Providers({
-  children,
-  session,
-}: {
-  children: React.ReactNode;
-  session?: any;
-}) {
+export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <SessionProvider session={session}>
+    <SessionProvider>
       <MantineProvider theme={theme}>{children}</MantineProvider>
     </SessionProvider>
   );

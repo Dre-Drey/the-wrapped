@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            backgroundImage: "url(http://localhost:3000/images/07_bingo.png)",
+            backgroundImage: "url(http://localhost:3000/images/08_bingo.png)",
             padding: "80px",
             fontFamily: "system-ui, -apple-system, sans-serif",
           }}

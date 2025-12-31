@@ -7,7 +7,8 @@ import { Github, CircleAlert } from "lucide-react";
 import type { GitHubStats } from "@/types/github";
 
 export function GitHubStatsButton({
-  onStatsRetrieved, githubStats,
+  onStatsRetrieved,
+  githubStats,
 }: {
   onStatsRetrieved: (stats: GitHubStats) => void;
   githubStats: GitHubStats | null;
@@ -15,8 +16,9 @@ export function GitHubStatsButton({
   const { data: session, status } = useSession();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
   const handleGitHubConnect = async () => {
-    // Si pas connecté, déclencher OAuth
+    // OAuth if not connected
     if (!session) {
       await signIn("github", {
         callbackUrl: window.location.href,
@@ -25,7 +27,7 @@ export function GitHubStatsButton({
       return;
     }
 
-    // Si connecté, récupérer les stats
+    // If connected, fetch stats
     setLoading(true);
     setError(null);
 
@@ -34,16 +36,14 @@ export function GitHubStatsButton({
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(
-          errorData.error || "Erreur lors de la récupération des stats"
-        );
+        throw new Error(errorData.error || "Error fetching GitHub stats");
       }
 
       const data: GitHubStats = await response.json();
       onStatsRetrieved(data);
     } catch (err: any) {
-      console.error("Erreur GitHub:", err);
-      setError(err.message || "Une erreur est survenue");
+      console.error("GitHub error:", err);
+      setError(err.message || "An error occurred");
     } finally {
       setLoading(false);
     }
@@ -56,7 +56,7 @@ export function GitHubStatsButton({
         <Group>
           <Loader size="sm" />
           <Text size="sm" c="dimmed">
-            Vérification de la connexion...
+            Checking connection...
           </Text>
         </Group>
       </Card>
@@ -65,7 +65,6 @@ export function GitHubStatsButton({
 
   return (
     <Stack gap="md">
-      {/* Bouton principal */}
       <Button
         leftSection={<Github size={20} />}
         variant={githubStats ? "light" : "filled"}
@@ -75,17 +74,17 @@ export function GitHubStatsButton({
         loading={loading}
         fullWidth
       >
-        {loading && "Récupération de vos exploits 2025..."}
-        {!loading && !session && "Connecter GitHub"}
-        {!loading && session && !githubStats && "Récupérer mes stats GitHub"}
-        {!loading && githubStats && "✓ Stats GitHub ajoutées"}
+        {loading && "Fetching your 2025 exploits..."}
+        {!loading && !session && "Connect GitHub"}
+        {!loading && session && !githubStats && "Fetch my GitHub stats"}
+        {!loading && githubStats && "✓ GitHub stats added"}
       </Button>
 
-      {/* Message d'erreur */}
+      {/* Error message */}
       {error && (
         <Alert
           icon={<CircleAlert size={16} />}
-          title="Erreur"
+          title="Error"
           color="red"
           variant="light"
         >
@@ -93,18 +92,13 @@ export function GitHubStatsButton({
         </Alert>
       )}
 
-      {/* Affichage des stats */}
+      {/* Display stats */}
       {githubStats && (
         <Card withBorder p="lg" radius="md" bg="gray.0">
           <Stack gap="xs">
-            <Group justify="space-between">
-              <Text fw={500} size="sm">
-                GitHub Stats 2025
-              </Text>
-              <Text size="xs" c="dimmed">
-                @{githubStats.username}
-              </Text>
-            </Group>
+            <Text fw={500} size="sm" c="dimmed" ta="center">
+              These stats will be used to generate your GitHub 2025 image
+            </Text>
 
             <Group grow mt="xs">
               <Stack gap={4} align="center">
@@ -112,7 +106,7 @@ export function GitHubStatsButton({
                   {githubStats.mergedPRs}
                 </Text>
                 <Text size="xs" c="dimmed">
-                  PRs mergées
+                  Merged PRs
                 </Text>
               </Stack>
 
@@ -121,7 +115,7 @@ export function GitHubStatsButton({
                   {githubStats.totalComments}
                 </Text>
                 <Text size="xs" c="dimmed">
-                  Commentaires
+                  Comments received
                 </Text>
               </Stack>
             </Group>
@@ -132,7 +126,7 @@ export function GitHubStatsButton({
                   +{githubStats.linesAdded.toLocaleString()}
                 </Text>
                 <Text size="xs" c="dimmed">
-                  Lignes ajoutées
+                  Lines of code added
                 </Text>
               </Stack>
 
@@ -141,7 +135,7 @@ export function GitHubStatsButton({
                   -{githubStats.linesDeleted.toLocaleString()}
                 </Text>
                 <Text size="xs" c="dimmed">
-                  Lignes supprimées
+                  Lines of code deleted
                 </Text>
               </Stack>
             </Group>
@@ -152,7 +146,7 @@ export function GitHubStatsButton({
               onClick={handleGitHubConnect}
               mt="xs"
             >
-              Actualiser
+              Refresh
             </Button>
           </Stack>
         </Card>

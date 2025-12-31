@@ -10,6 +10,13 @@ type GenerateImagesPayload = {
     newsletters: number;
     articles: number;
   };
+  githubStats: {
+    mergedPRs: number;
+    totalComments: number;
+    linesAdded: number;
+    linesDeleted: number;
+    username: string;
+  };
   milestones: Array<{ date: string; description: string }>;
   objectives2026: string[];
 };
@@ -47,6 +54,17 @@ export async function POST(request: NextRequest) {
           JSON.stringify(data.softSkills)
         )}`,
       },
+      ...(data.githubStats
+        ? [
+            {
+              id: 5,
+              name: "githubstats.png",
+              url: `${baseUrl}/api/images/githubstats?data=${encodeURIComponent(
+                JSON.stringify(data.githubStats)
+              )}`,
+            },
+          ]
+        : []),
       {
         id: 6,
         name: "milestones.png",
