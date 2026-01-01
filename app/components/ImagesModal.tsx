@@ -88,7 +88,7 @@ export function ImagesModal({
   };
 
   const isLastSlide = currentImageIndex === generatedImages.length;
-  console.log(currentImageIndex, generatedImages.length);
+
   return (
     <Modal
       opened={modalOpened}
@@ -118,6 +118,8 @@ export function ImagesModal({
           justifyContent: "center",
           alignItems: "center",
           minHeight: "600px",
+          maxHeight: "90vh",
+          overflowY: "auto",
         }}
       >
         {!isLastSlide ? (
@@ -148,14 +150,17 @@ export function ImagesModal({
                 alignItems: "center",
                 gap: 20,
                 padding: "40px 20px",
+                width: "100%",
+                maxWidth: "600px",
               }}
             >
               <Paper
                 shadow="xl"
                 radius="md"
                 style={{
-                  width: "500px",
-                  height: "500px",
+                  width: "100%",
+                  maxWidth: "500px",
+                  aspectRatio: "1 / 1",
                   overflow: "hidden",
                 }}
               >
@@ -170,7 +175,7 @@ export function ImagesModal({
                 />
               </Paper>
 
-              <Group gap="md">
+              <Group gap="md" wrap="wrap" justify="center">
                 <Text size="sm" c="white" fw={500}>
                   {currentImageIndex + 1} / {generatedImages.length}
                 </Text>
@@ -183,6 +188,9 @@ export function ImagesModal({
                       generatedImages[currentImageIndex].name
                     )
                   }
+                  styles={{
+                    root: { flexShrink: 0 },
+                  }}
                 >
                   Download this image
                 </Button>
@@ -211,7 +219,7 @@ export function ImagesModal({
           <div
             style={{
               width: "100%",
-              padding: "40px",
+              padding: "40px 20px",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -223,44 +231,58 @@ export function ImagesModal({
             </Title>
 
             {/* All images preview */}
-            <Flex
+            <div
               style={{
                 width: "100%",
                 maxWidth: "800px",
-                gap: "12px",
+                overflowX: "auto",
+                overflowY: "hidden",
               }}
             >
-              {generatedImages.map((img, index) => (
-                <div
-                  key={index}
-                  style={{
-                    flex: 1,
-                    aspectRatio: "1 / 1",
-                    position: "relative",
-                    overflow: "hidden",
-                    cursor: "pointer",
-                    borderRadius: "8px",
-                  }}
-                  onClick={() => setCurrentImageIndex(index)}
-                >
-                  <img
-                    src={img.url}
-                    alt={img.name}
+              <Flex
+                wrap="nowrap"
+                style={{
+                  gap: "12px",
+                  minWidth: "min-content",
+                }}
+              >
+                {generatedImages.map((img, index) => (
+                  <div
+                    key={index}
                     style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
+                      flexShrink: 0,
+                      width: "150px",
+                      height: "150px",
+                      position: "relative",
+                      overflow: "hidden",
+                      cursor: "pointer",
+                      borderRadius: "8px",
                     }}
-                  />
-                </div>
-              ))}
-            </Flex>
+                    onClick={() => setCurrentImageIndex(index)}
+                  >
+                    <img
+                      src={img.url}
+                      alt={img.name}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                      }}
+                    />
+                  </div>
+                ))}
+              </Flex>
+            </div>
 
             {/* CTAs */}
-            <Flex gap="md" style={{ width: "100%", maxWidth: "800px" }}>
+            <Flex
+              gap="md"
+              direction={{ base: "column", sm: "row" }}
+              style={{ width: "100%", maxWidth: "800px" }}
+            >
               {/* <Button
                 size="md"
                 variant="gradient"

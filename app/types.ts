@@ -21,12 +21,10 @@ export type dataForm = {
     milestone1Description: string;
     milestone2Date: string;
     milestone2Description: string;
-    milestone3Date: string;
-    milestone3Description: string;
   };
 
   // Slide 7: Bingo 2026
   bingoSlide: {
-    objectives: string;
+    objectives: string[];
   };
 };

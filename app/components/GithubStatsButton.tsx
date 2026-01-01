@@ -72,14 +72,20 @@ export function GitHubStatsButton({
         size="lg"
         onClick={handleGitHubConnect}
         loading={loading}
+        fullWidth
+        styles={{
+          label: {
+            whiteSpace: "normal",
+            wordBreak: "break-word",
+          },
+        }}
       >
-        {loading && "Fetching your 2025 exploits..."}
-        {!loading && !session && "Connect GitHub"}
-        {!loading &&
-          session &&
-          !githubStats &&
-          "Add my GitHub stats to the wrap"}
-        {!loading && githubStats && "✓ GitHub stats added"}
+        {loading && <Text size="md">Fetching your 2025 exploits...</Text>}
+        {!loading && !session && <Text size="md">Connect GitHub</Text>}
+        {!loading && session && !githubStats && (
+          <Text size="md">Add my GitHub stats to the wrap</Text>
+        )}
+        {!loading && githubStats && <Text size="md">✓ GitHub stats added</Text>}
       </Button>
 
       {/* Error message */}

@@ -8,18 +8,15 @@ import {
   Text,
   Paper,
   TextInput,
-  Textarea,
   Button,
   Group,
   Stack,
   NumberInput,
   Grid,
   Select,
-  Modal,
-  ActionIcon,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
-import { Sparkles, Code, DollarSign } from "lucide-react";
+import { Sparkles, Code, DollarSign, Plus } from "lucide-react";
 import { dataForm } from "../types";
 import type { GitHubStats } from "@/types/github";
 import { ImagesModal } from "./ImagesModal";
@@ -54,17 +51,15 @@ export default function DevWrapped() {
 
       // Slide 6: Milestones 2025
       milestonesSlide: {
-        milestone1Date: "",
+        milestone1Date: "0",
         milestone1Description: "",
-        milestone2Date: "",
+        milestone2Date: "0",
         milestone2Description: "",
-        milestone3Date: "",
-        milestone3Description: "",
       },
 
       // Slide 7: Bingo 2026
       bingoSlide: {
-        objectives: "",
+        objectives: ["", "", "", ""],
       },
     },
     validate: {
@@ -79,9 +74,15 @@ export default function DevWrapped() {
           !value ? "Description required" : null,
       },
       bingoSlide: {
-        objectives: (value) => {
-          const items = value.split(",").filter((item) => item.trim());
-          return items.length < 3 ? "Minimum 3 objectives required" : null;
+        objectives: (value: string[]) => {
+          const filledObjectives = value.filter((obj) => obj.trim());
+          if (filledObjectives.length < 3) {
+            return "Minimum 3 objectives required";
+          }
+          if (filledObjectives.length > 12) {
+            return "Maximum 12 objectives allowed";
+          }
+          return null;
         },
       },
     },
@@ -96,9 +97,38 @@ export default function DevWrapped() {
     try {
       // Prepare data for the API
       const objectives = values.bingoSlide.objectives
-        .split(",")
         .map((obj) => obj.trim())
         .filter(Boolean);
+
+      const getSortedMilestones = (
+        milestonesValues: dataForm["milestonesSlide"]
+      ) => {
+        if (
+          values.milestonesSlide.milestone2Date <
+          values.milestonesSlide.milestone1Date
+        ) {
+          return [
+            {
+              date: values.milestonesSlide.milestone2Date,
+              description: values.milestonesSlide.milestone2Description,
+            },
+            {
+              date: values.milestonesSlide.milestone1Date,
+              description: values.milestonesSlide.milestone1Description,
+            },
+          ];
+        }
+        return [
+          {
+            date: values.milestonesSlide.milestone1Date,
+            description: values.milestonesSlide.milestone1Description,
+          },
+          {
+            date: values.milestonesSlide.milestone2Date,
+            description: values.milestonesSlide.milestone2Description,
+          },
+        ];
+      };
 
       const payload = {
         achievements: [
@@ -115,20 +145,7 @@ export default function DevWrapped() {
           articles: values.softskillsSlide.articles || 0,
         },
 
-        milestones: [
-          {
-            date: values.milestonesSlide.milestone1Date,
-            description: values.milestonesSlide.milestone1Description,
-          },
-          {
-            date: values.milestonesSlide.milestone2Date,
-            description: values.milestonesSlide.milestone2Description,
-          },
-          {
-            date: values.milestonesSlide.milestone3Date,
-            description: values.milestonesSlide.milestone3Description,
-          },
-        ].filter((m) => m.date && m.description),
+        milestones: getSortedMilestones(values.milestonesSlide),
 
         objectives2026: objectives,
       };
@@ -337,18 +354,18 @@ export default function DevWrapped() {
                       label="Month #1"
                       placeholder="Ex: March"
                       data={[
-                        "January",
-                        "February",
-                        "March",
-                        "April",
-                        "May",
-                        "June",
-                        "July",
-                        "August",
-                        "September",
-                        "October",
-                        "November",
-                        "December",
+                        { value: "0", label: "January" },
+                        { value: "1", label: "February" },
+                        { value: "2", label: "March" },
+                        { value: "3", label: "April" },
+                        { value: "4", label: "May" },
+                        { value: "5", label: "June" },
+                        { value: "6", label: "July" },
+                        { value: "7", label: "August" },
+                        { value: "8", label: "September" },
+                        { value: "9", label: "October" },
+                        { value: "10", label: "November" },
+                        { value: "11", label: "December" },
                       ]}
                       {...form.getInputProps("milestonesSlide.milestone1Date")}
                       required
@@ -359,6 +376,7 @@ export default function DevWrapped() {
                       {...form.getInputProps(
                         "milestonesSlide.milestone1Description"
                       )}
+                      maxLength={100}
                       required
                     />
                   </Group>
@@ -367,55 +385,30 @@ export default function DevWrapped() {
                       label="Month #2"
                       placeholder="Ex: June"
                       data={[
-                        "January",
-                        "February",
-                        "March",
-                        "April",
-                        "May",
-                        "June",
-                        "July",
-                        "August",
-                        "September",
-                        "October",
-                        "November",
-                        "December",
+                        { value: "0", label: "January" },
+                        { value: "1", label: "February" },
+                        { value: "2", label: "March" },
+                        { value: "3", label: "April" },
+                        { value: "4", label: "May" },
+                        { value: "5", label: "June" },
+                        { value: "6", label: "July" },
+                        { value: "7", label: "August" },
+                        { value: "8", label: "September" },
+                        { value: "9", label: "October" },
+                        { value: "10", label: "November" },
+                        { value: "11", label: "December" },
                       ]}
                       {...form.getInputProps("milestonesSlide.milestone2Date")}
+                      required
                     />
                     <TextInput
                       label="Description"
                       placeholder="Ex: Promotion to senior developer"
+                      maxLength={100}
                       {...form.getInputProps(
                         "milestonesSlide.milestone2Description"
                       )}
-                    />
-                  </Group>
-                  <Group grow align="flex-start">
-                    <Select
-                      label="Month #3"
-                      placeholder="Ex: September"
-                      data={[
-                        "January",
-                        "February",
-                        "March",
-                        "April",
-                        "May",
-                        "June",
-                        "July",
-                        "August",
-                        "September",
-                        "October",
-                        "November",
-                        "December",
-                      ]}
-                      {...form.getInputProps("milestonesSlide.milestone3Date")}
-                    />
-                    <TextInput
-                      label="Description"
-                      placeholder="Ex: Speaker at a conference"
-                      {...form.getInputProps(
-                        "milestonesSlide.milestone3Description"
-                      )}
+                      required
                     />
                   </Group>
                 </Stack>
@@ -423,18 +416,69 @@ export default function DevWrapped() {
 
               <div>
                 <Title order={2} size="h3" mb="xs" style={{ color: "#089073" }}>
-                  4. Bingo 2026 - My objectives
+                  4. My objectives for 2026
                 </Title>
                 <Text size="sm" c="dimmed" mb="md">
-                  Enter between 3 and 12 objectives separated by commas
+                  Add between 3 and 12 objectives for 2026
                 </Text>
-                <Textarea
-                  label="Objectives (separated by commas)"
-                  placeholder="Learn Rust, Contribute to open source, Launch my SaaS, Speak at a conference..."
-                  {...form.getInputProps("bingoSlide.objectives")}
-                  minRows={4}
-                  required
-                />
+                <Grid>
+                  {form.values.bingoSlide.objectives.map((_, index) => (
+                    <Grid.Col key={index} span={{ base: 12, md: 6 }}>
+                      <TextInput
+                        label={`Objective #${index + 1}`}
+                        placeholder={`Ex: Learn a new technology, Build my side project...`}
+                        {...form.getInputProps(
+                          `bingoSlide.objectives.${index}`
+                        )}
+                        required={index < 3}
+                      />
+                    </Grid.Col>
+                  ))}
+
+                  {form.values.bingoSlide.objectives.length < 12 && (
+                    <Grid.Col
+                      span={{ base: 12, md: 6 }}
+                      style={{ display: "flex", alignItems: "flex-end" }}
+                    >
+                      <Button
+                        variant="light"
+                        leftSection={<Plus size={20} />}
+                        onClick={() => {
+                          form.setFieldValue("bingoSlide.objectives", [
+                            ...form.values.bingoSlide.objectives,
+                            "",
+                          ]);
+                        }}
+                      >
+                        Add another objective
+                      </Button>
+                    </Grid.Col>
+                  )}
+
+                  {form.values.bingoSlide.objectives.length > 3 && (
+                    <Group grow>
+                      {form.values.bingoSlide.objectives.map((_, index) => (
+                        <Button
+                          key={`remove-${index}`}
+                          variant="subtle"
+                          color="red"
+                          size="xs"
+                          onClick={() => {
+                            const newObjectives =
+                              form.values.bingoSlide.objectives.filter(
+                                (_, i) => i !== index
+                              );
+                            form.setFieldValue(
+                              "bingoSlide.objectives",
+                              newObjectives
+                            );
+                          }}
+                          style={{ display: "none" }}
+                        />
+                      ))}
+                    </Group>
+                  )}
+                </Grid>
               </div>
               <GitHubStatsButton
                 onStatsRetrieved={setGithubStats}
@@ -450,7 +494,11 @@ export default function DevWrapped() {
                   background: "#089073",
                 }}
               >
-                {isGenerating ? "Generating your wrap..." : "Generate my wrap"}
+                <Text size="md">
+                  {isGenerating
+                    ? "Generating your wrap..."
+                    : "Generate my wrap"}
+                </Text>
               </Button>
             </Stack>
           </form>

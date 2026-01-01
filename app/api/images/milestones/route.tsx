@@ -25,6 +25,21 @@ export async function GET(request: NextRequest) {
   const subtitle = "Each step is a great step!";
   const footer = "Wrapped 2025";
 
+  const months = [
+    "JANUARY",
+    "FEBRUARY",
+    "MARCH",
+    "APRIL",
+    "MAY",
+    "JUNE",
+    "JULY",
+    "AUGUST",
+    "SEPTEMBER",
+    "OCTOBER",
+    "NOVEMBER",
+    "DECEMBER",
+  ];
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const dataParam = searchParams.get("data");
@@ -36,6 +51,7 @@ export async function GET(request: NextRequest) {
     const milestones: Array<{ date: string; description: string }> = JSON.parse(
       decodeURIComponent(dataParam)
     );
+
     const allText =
       title +
       subtitle +
@@ -109,28 +125,56 @@ export async function GET(request: NextRequest) {
                   top: "550px",
                   display: "flex",
                   flexDirection: "column",
-                  gap: "10px",
-                  fontSize: "22px",
-                  color: "white",
+                  gap: "15px",
+                  alignItems: "stretch",
+                  width: "400px",
+                  maxWidth: "400px",
+                  backgroundColor: "rgba(255, 255, 255, 0.95)",
+                  padding: "12px 20px",
+                  borderRadius: "12px",
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.15)",
+                  boxSizing: "border-box",
                 }}
               >
-                <p
+                {/* Date badge */}
+                <div
                   style={{
-                    fontSize: "32px",
-                    fontWeight: "bold",
-                    textAlign: "left",
-                    fontFamily: "Lato, sans-serif",
-                    margin: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "12px",
                   }}
                 >
-                  {milestone.date} 2025 :
-                </p>
+                  {/* Date */}
+                  <div
+                    style={{
+                      display: "flex",
+                    }}
+                  >
+                    <p
+                      style={{
+                        fontSize: "28px",
+                        fontWeight: "bold",
+                        fontFamily: "Kavoon, sans-serif",
+                        color: "black",
+                        margin: 0,
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      {months[parseInt(milestone.date)]} 2025 :
+                    </p>
+                  </div>
+                </div>
+                {/* Description */}
                 <p
                   style={{
-                    fontSize: "24px",
-                    textAlign: "left",
+                    fontSize: "26px",
                     fontFamily: "Lato, sans-serif",
+                    color: "black",
                     margin: 0,
+                    lineHeight: 1.3,
+                    whiteSpace: "normal",
+                    wordBreak: "break-word",
+                    backgroundColor: "white",
                   }}
                 >
                   {milestone.description}
