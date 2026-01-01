@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
             justifyContent: "center",
             alignItems: "center",
             backgroundImage:
-              "url(http://localhost:3000/images/04_softskills.png)",
+              `url(${process.env.NEXTAUTH_URL}/images/04_softskills.png)`,
             padding: "80px",
             fontFamily: "system-ui, -apple-system, sans-serif",
           }}

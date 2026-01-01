@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
             flexDirection: "column",
             justifyContent: "space-between",
             backgroundImage:
-              "url(http://localhost:3000/images/06_githubstats.png)",
+              `url(${process.env.NEXTAUTH_URL}/images/06_githubstats.png)`,
             padding: "80px",
             fontFamily: "system-ui, -apple-system, sans-serif",
           }}
