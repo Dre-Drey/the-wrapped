@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GitHubStatsButton } from "./GithubStatsButton";
 import {
   Container,
@@ -20,6 +20,8 @@ import { Sparkles, Code, DollarSign, Plus } from "lucide-react";
 import { dataForm } from "../types";
 import type { GitHubStats } from "@/types/github";
 import { ImagesModal } from "./ImagesModal";
+
+const STORAGE_KEY = "devWrappedDraft";
 
 export default function DevWrapped() {
   const [githubStats, setGithubStats] = useState<GitHubStats | null>(null);
@@ -87,6 +89,37 @@ export default function DevWrapped() {
       },
     },
   });
+
+  // Hydrate form with any existing draft from localStorage
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const storedDraft = window.localStorage.getItem(STORAGE_KEY);
+    if (!storedDraft) return;
+
+    try {
+      const parsedDraft = JSON.parse(storedDraft);
+      form.setValues(parsedDraft);
+    } catch (error) {
+      console.error("Error loading draft from localStorage", error);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persist draft to localStorage on changes (debounced)
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+
+    const timeoutId = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(form.values));
+      } catch (error) {
+        console.error("Error saving draft to localStorage", error);
+      }
+    }, 300);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [form.values]);
 
   const handleGenerateImages = async (values: dataForm) => {
     const validation = form.validate();
